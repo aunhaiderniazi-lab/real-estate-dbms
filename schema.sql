@@ -216,7 +216,7 @@ BEGIN
     WHERE installment_id = p_installment_id;
 
     UPDATE Bookings
-    SET remaining_balance = remaining_balance - p_amount
+    SET remaining_balance = remaining_balance - v_amount_due
     WHERE booking_id = v_booking_id;
 
     SELECT remaining_balance, property_id
@@ -258,10 +258,10 @@ SELECT
     i.due_date,
     DATEDIFF(CURDATE(), i.due_date) AS days_overdue,
     ROUND(i.amount_due * pl.late_fee_pct / 100 * GREATEST(0, DATEDIFF(CURDATE(), i.due_date)), 2) AS estimated_late_fee,
-    (i.amount_due + i.late_fee + ROUND(i.amount_due * pl.late_fee_pct / 100 * GREATEST(0, DATEDIFF(CURDATE(), i.due_date)), 2)) AS total_payable
+    (i.amount_due + ROUND(i.amount_due * pl.late_fee_pct / 100 * GREATEST(0, DATEDIFF(CURDATE(), i.due_date)), 2)) AS total_payable
 FROM Installments i
 JOIN Bookings b ON i.booking_id = b.booking_id
 JOIN Clients c ON b.client_id = c.client_id
 JOIN Properties p ON b.property_id = p.property_id
 JOIN Payment_Plans pl ON b.plan_id = pl.plan_id
-WHERE i.status <> 'Paid' AND i.due_date < CURDATE();
+WHERE b.booking_status = 'Active' AND i.status <> 'Paid' AND i.due_date < CURDATE();

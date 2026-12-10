@@ -42,7 +42,17 @@ INSERT INTO Installments (booking_id, installment_no, due_date, amount_due, stat
 UPDATE Properties SET total_price = 18500000.00 WHERE property_id = 2;
 
 -- 8. Execute ACID Stored Procedure to Record Installment #1 Payment
-CALL sp_RecordPayment(1, 3125000.00, 'Bank Transfer', 'TXN-HBL-998811');
+-- Pay amount_due + accumulated late_fee, exactly as sp_RecordPayment requires.
+CALL sp_RecordPayment(
+    1,
+    3125000.00 + ROUND(
+        GREATEST(0, DATEDIFF(CURDATE(), '2026-08-01'))
+            * (3125000.00 * (SELECT late_fee_pct FROM Payment_Plans WHERE plan_id = 1) / 100),
+        2
+    ),
+    'Bank Transfer',
+    'TXN-HBL-998811'
+);
 
 -- ============================================================================
 -- VERIFICATION & ANALYTICAL QUERIES
