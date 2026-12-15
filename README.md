@@ -5,6 +5,8 @@ A MySQL database for managing real estate inventory, clients, sales agents and i
 **Author:** Aun Haider Niazi, BS Information Engineering Technology, Foundation University Islamabad (FUSST)
 **Target database:** MySQL 8.0+ or MariaDB 10.6+
 
+![Regression tests against MariaDB](docs/screenshot.png)
+
 ## What it stores
 
 - Properties (plots, shops, houses, apartments)
